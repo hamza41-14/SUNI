@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>متجر سني - الملابس الرجالية</title>
+  <style>
+    /* --- تنسيقات اللافتة --- */
+    #main-banner {
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 3px 12px rgba(6, 95, 70, 0.3);
+      margin-bottom: 15px;
+      border-radius: 0 0 25px 25px;
+    }
+    #main-banner img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+      border-radius: 0 0 25px 25px;
+    }
+
+    /* --- تنسيقات الهيدر --- */
+    header {
+      background-color: #065f46;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 3px 10px rgb(6 95 70 / 0.3);
+    }
+    .logo img {
+      height: 50px;
+      border-radius: 12px;
+      object-fit: contain;
+    }
+    .search-bar {
+      flex-grow: 1;
+      display: flex;
+    }
+    .search-bar input {
+      flex-grow: 1;
+      padding: 10px;
+      border-radius: 8px 0 0 8px;
+      border: none;
+      font-size: 1rem;
+    }
+    .search-bar button {
+      background-color: #10b981;
+      border: none;
+      color: white;
+      padding: 0 15px;
+      border-radius: 0 8px 8px 0;
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+
+    /* --- تنسيقات قائمة الأقسام --- */
+    nav.categories {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+    nav.categories button {
+      padding: 8px 15px;
+      border-radius: 12px;
+      border: 1.5px solid #065f46;
+      background-color: white;
+      color: #065f46;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    nav.categories button.active,
+    nav.categories button:hover {
+      background-color: #065f46;
+      color: white;
+    }
+
+    /* --- تنسيقات المنتجات --- */
+    main#productsContainer {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 0 15px 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    article.product-card {
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 15px;
+      background: white;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: box-shadow 0.3s;
+    }
+    article.product-card:hover {
+      box-shadow: 0 5px 18px rgb(6 95 70 / 0.2);
+    }
+    article.product-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: contain;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .product-info h3 {
+      margin: 0 0 5px;
+      font-size: 1.2rem;
+      color: #065f46;
+    }
+    .product-info .description {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 10px;
+      flex-grow: 1;
+    }
+    .product-info .price {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #10b981;
+      margin-bottom: 12px;
+    }
+    .product-info button {
+      background-color: #065f46;
+      border: none;
+      color: white;
+      padding: 10px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: background-color 0.3s;
+    }
+    .product-info button:hover {
+      background-color: #047857;
+    }
+
+    /* --- تنسيقات سلة المشتريات (الشريط الجانبي) --- */
+    aside#cart-sidebar {
+      position: fixed;
+      top: 0;
+      right: -360px;
+      width: 360px;
+      height: 100vh;
+      background-color: white;
+      box-shadow: -5px 0 15px rgb(6 95 70 / 0.2);
+      padding: 20px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      transition: right 0.35s ease;
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 15px 0 0 15px;
+    }
+    aside#cart-sidebar.open {
+      right: 0;
+    }
+    #cart-sidebar h2 {
+      margin: 0 0 15px;
+      color: #065f46;
+      text-align: center;
+    }
+    #cartItemsList {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex-grow: 1;
+      overflow-y: auto;
+    }
+    #cartItemsList li {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 6px;
+      border-bottom: 1px solid #d1d5db;
+      font-size: 1rem;
+      align-items: center;
+    }
+    #cartItemsList li .name {
+      flex-grow: 1;
+      margin-right: 10px;
+      color: #065f46;
+    }
+    #cartItemsList li .price {
+      color: #10b981;
+      font-weight: 700;
+      margin-left: 10px;
+    }
+    #cartItemsList li .remove-btn {
+      background: none;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    #cart-total {
+      font-weight: 700;
+      font-size: 1.2rem;
+      text-align: center;
+      margin: 15px 0;
+      color: #065f46;
+    }
+    #cart-toggle-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: #10b981;
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      color: white;
+      font-size: 1.8rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgb(16 185 129 / 0.6);
+      z-index: 1200;
+    }
+
+    /* --- زر إرسال الطلب عبر واتساب في السلة --- */
+    #send-whatsapp-btn {
+      background-color: #25d366;
+      color: white;
+      font-weight: 700;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      margin-top: 10px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 1rem;
+    }
+    #send-whatsapp-btn:hover {
+      background-color: #1ebe57;
+    }
+
+    /* --- الفوتر --- */
+    footer {
+      background-color: #065f46;
+      color: white;
+      text-align: center;
+      padding: 15px 10px;
+      font-size: 0.9rem;
+      border-radius: 15px 15px 0 0;
+      box-shadow: 0 -3px 10px rgb(6 95 70 / 0.3);
+    }
+
+    /* --- استجابة --- */
+    @media (max-width: 700px) {
+      header {
+        flex-direction: column;
+        gap: 12px;
+      }
+      aside#cart-sidebar {
+        width: 100vw;
+        right: -100vw;
+      }
+      aside#cart-sidebar.open {
+        right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- --- لافتة كبيرة علوية --- -->
+  <div id="main-banner" aria-label="لافتة متجر سني">
+    <img src="WhatsApp Image 2025-08-09 à 14.55.35_9b6d0811.jpg" alt="لافتة متجر سني تحتوي على اللوغو، صور الملابس، وأرقام الاتصال" />
+  </div>
+
+  <!-- --- هيدر المتجر --- -->
+  <header>
+    <div class="logo" tabindex="0" aria-label="لوغو متجر سني">
+      <img src="WhatsApp Image 2025-08-09 à 14.05.07_8bd3256d.jpg" alt="لوغو سني" />
+    </div>
+    <div class="search-bar">
+      <input type="search" id="searchInput" placeholder="ابحث عن منتج..." aria-label="بحث في المتجر" />
+      <button aria-label="بحث" onclick="searchProducts()">🔍</button>
+    </div>
+  </header>
+
+  <!-- --- أقسام المتجر --- -->
+  <nav class="categories" aria-label="أقسام المتجر">
+    <button class="active" onclick="filterCategory('all')">الكل</button>
+    <button onclick="filterCategory('قمصان')">قمصان</button>
+    <button onclick="filterCategory('بناطيل')">بناطيل</button>
+    <button onclick="filterCategory('جلابيات')">جلابيات</button>
+    <button onclick="filterCategory('عمائم')">عمائم</button>
+    <button onclick="filterCategory('طواقي')">طواقي</button>
+  </nav>
+
+  <!-- --- قائمة المنتجات --- -->
+  <main id="productsContainer" aria-live="polite" aria-label="قائمة المنتجات">
+    <!-- المنتجات تظهر هنا عبر جافا سكريبت -->
+  </main>
+
+  <!-- --- سلة الشراء (الشريط الجانبي) --- -->
+  <aside id="cart-sidebar" aria-label="سلة المشتريات">
+    <h2>سلة المشتريات</h2>
+    <ul id="cartItemsList" tabindex="0" aria-live="polite">
+      <li>السلة فارغة</li>
+    </ul>
+    <p id="cart-total">الإجمالي: اوقية0</p>
+    <button id="send-whatsapp-btn" aria-label="إرسال الطلب عبر واتساب" onclick="sendOrderWhatsApp()">إرسال الطلب عبر واتساب</button>
+  </aside>
+
+  <!-- --- زر فتح/غلق السلة --- -->
+  <button id="cart-toggle-btn" aria-label="فتح/إغلاق سلة المشتريات">🛒</button>
+
+  <!-- --- الفوتر --- -->
+  <footer>
+    كل الحقوق محفوظة لـ hamza wedad suni 2025
+  </footer>
+
+  <script>
+    // بيانات المنتجات
+    const products = [
+      { id: 1, name: "قميص اسود", price: 400, category: "قمصان", description: "قميص رجالي اسود كلاسيكي", img: "IMG-20250814-WA0018.jpg" },
+      { id: 2, name: "قميص بيج", price: 400, category: "قمصان", description: "قميص أنيق", img: "IMG-20250814-WA0006.jpg" },
+      { id: 3, name:"قميص  اوفرسايت" ,price: 300, category: "قمصان", description:"قمصان صفيفة ", img: "IMG-20250814-WA0020.jpg" },
+      { id: 4, name: "اوفرسيات اسود", price: 300, category: "قمصان", description: "قميص مريح وانيق", img: "IMG-20250814-WA0015.jpg" },
+      { id: 5, name: "قميص العام" ,price: 400, category: "قمصان", description: "قميص اوفرسايت", img: "IMG-20250814-WA0059.jpg" },
+      { id: 6, name: "قميص عصري", price: 400, category: "قمصان", description: "قمصان ذات طابع فريد", img: "IMG-20250814-WA0014.jpg" },
+      { id: 7, name:"قميص ملون" ,price: 300, category: "قمصان", description:"قمصان صفيفة ", img: "IMG-20250814-WA0010.jpg" },
+
+      { id: 8, name: "بنطال رسمي+قميص", price: 800, category: "بناطيل", description: "مجموعه انيقة", img: "IMG-20250814-WA0007.jpg" },
+      { id: 9, name: "بنطال قماش+قميص", price: 750, category: "بناطيل", description:"مجموعه رياضيه", img: "IMG-20250814-WA0012.jpg" },
+      { id: 10, name: "بنطال رياضي", price: 350, category: "بناطيل", description: "بنطال رياضي مريح", img: "IMG-20250814-WA0013.jpg" },
+
+      { id: 11, name: "جلابية فاخرة" ,price: 700, category: "جلابيات", description: "جلابية ذهبية", img: "IMG-20250814-WA0056.jpg" },
+      { id: 12, name:"جلابية صيفية", price: 800, category: "جلابيات", description: "جلابية مع سروال", img: "IMG-20250814-WA0011.jpg" },
+      { id: 13, name: "جلابية صيفية", price: 800, category: "جلابيات",description: "جلابية مع سروال", img: "IMG-20250814-WA0057.jpg" },
+      { id: 14, name: "جلابية بيضاء", price: 800, category: "جلابيات", description: "جلابية ملونة جذابة", img: "IMG-20250814-WA0009.jpg" },
+      { id: 15, name: "جلابية قطنية", price: 800, category: "جلابيات", description: "جلابية ملونة جذابة", img: "IMG-20250814-WA0058.jpg" },
+
+
+      { id: 16, name: "كوفية ",price: 200, category: "عمائم", description: "كوفية ", img: "téléchargement.jpg" },
+      { id: 17, name:"عمايم صيفية", price: 150, category: "عمائم", description: "عمايم صفيفة مريحة", img: "Best-Selling-New-Warm-Men-s-Scarf-Outdoor-Scarf-Cotton-Windproof-Scarf.jpg_300x300.avif" },
+     
+     
+      { id: 18, name: "طواقي",price: 30, category: "طواقي", description: "طاقية  مريحة", img: "téléchargement (1).jpg"},
+      { id: 19, name:"طاقية الخليجية", price: 50, category: "طواقي", description: "طاقية  عصرية", img: "images.jpg" },
+
+      
+      
+    ];
+
+    const productsContainer = document.getElementById('productsContainer');
+    const cartSidebar = document.getElementById('cart-sidebar');
+    const cartToggleBtn = document.getElementById('cart-toggle-btn');
+    const cartItemsList = document.getElementById('cartItemsList');
+    const cartTotal = document.getElementById('cart-total');
+    const searchInput = document.getElementById('searchInput');
+    const categoryButtons = document.querySelectorAll('nav.categories button');
+
+    let cart = [];
+    let filteredCategory = 'all';
+
+    function renderProducts(filter = 'all', search = '') {
+      let filtered = products;
+
+      if(filter !== 'all') {
+        filtered = filtered.filter(p => p.category === filter);
+      }
+
+      if(search.trim() !== '') {
+        const searchLower = search.trim().toLowerCase();
+        filtered = filtered.filter(p => p.name.toLowerCase().includes(searchLower) || p.description.toLowerCase().includes(searchLower));
+      }
+
+      productsContainer.innerHTML = '';
+
+      if(filtered.length === 0) {
+        productsContainer.innerHTML = '<p style="grid-column: 1/-1; text-align: center; font-size: 1.2rem; color: #6b7280;">لا توجد منتجات</p>';
+        return;
+      }
+
+      filtered.forEach(product => {
+        const card = document.createElement('article');
+        card.className = 'product-card';
+        card.setAttribute('tabindex', '0');
+        card.innerHTML = `
+          <img src="${product.img}" alt="${product.name}" />
+          <div class="product-info">
+            <h3>${product.name}</h3>
+            <p class="description">${product.description}</p>
+            <p class="price">${product.price} اوقية</p>
+            <button aria-label="أضف ${product.name} إلى السلة" onclick="addToCart(${product.id})">أضف إلى السلة</button>
+          </div>
+        `;
+        productsContainer.appendChild(card);
+      });
+    }
+
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      if(product) {
+        cart.push(product);
+        renderCart();
+        if(!cartSidebar.classList.contains('open')) toggleCart();
+      }
+    }
+
+    function renderCart() {
+      cartItemsList.innerHTML = '';
+
+      if(cart.length === 0) {
+        cartItemsList.innerHTML = '<li>السلة فارغة</li>';
+        cartTotal.textContent = 'الإجمالي: 0اوقية '
+      }
+
+      let total = 0;
+      cart.forEach((item, index) => {
+        total += item.price;
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span class="name">${item.name}</span>
+          <span class="price">${item.price}MRU</span>
+          <button aria-label="حذف ${item.name} من السلة" class="remove-btn" onclick="removeFromCart(${index})">حذف</button>
+        `;
+        cartItemsList.appendChild(li);
+      });
+
+      cartTotal.textContent = `الإجمالي: ${total} اوقية`;
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    function toggleCart() {
+      cartSidebar.classList.toggle('open');
+    }
+
+    function filterCategory(cat) {
+      filteredCategory = cat;
+      categoryButtons.forEach(btn => btn.classList.remove('active'));
+      const btn = [...categoryButtons].find(b => b.textContent === (cat === 'all' ? 'الكل' : cat));
+      if(btn) btn.classList.add('active');
+      renderProducts(filteredCategory, searchInput.value);
+    }
+
+    function searchProducts() {
+      renderProducts(filteredCategory, searchInput.value);
+    }
+
+    searchInput.addEventListener('input', () => {
+      renderProducts(filteredCategory, searchInput.value);
+    });
+
+    cartToggleBtn.addEventListener('click', toggleCart);
+
+    function sendOrderWhatsApp() {
+      if(cart.length === 0) {
+        alert('السلة فارغة، الرجاء إضافة منتجات أولاً.');
+        return;
+      }
+
+      let message = 'طلب جديد من متجر سني:%0A';
+      const counts = {};
+
+      cart.forEach(item => {
+        counts[item.id] = (counts[item.id] || 0) + 1;
+      });
+
+      for (const id in counts) {
+        const product = products.find(p => p.id == id);
+        const quantity = counts[id];
+        message += `- ${product.name} x${quantity} (السعر: ${product.price} د.م)${quantity > 1 ? ' = ' + (product.price * quantity) + ' د.م' : ''}%0A`;
+      }
+
+      const totalPrice = cart.reduce((sum, item) => sum + item.price, 0);
+      message += `%0Aالإجمالي: ${totalPrice} د.م%0A`;
+
+      const phoneNumber = '22212345678'; // غيّر إلى رقم واتسابك مع كود البلد بدون +
+      const url = `https://wa.me/${phoneNumber}?text=${message}`;
+
+      window.open(url, '_blank');
+    }
+
+    // بدءاً من تحميل الصفحة
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
